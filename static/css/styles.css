@@ -1,0 +1,31 @@
+/*variables de colores*/
+:root{
+    --fondo: #060709;
+  --tarjeta: #042D25;
+  --superficie: #07452E;
+  --borde: #0B6549;
+  --primario: #148865;
+  --acento: #3BBB8A;
+  --resaltado: #62D5B4;
+  --neon: #97FFDF;
+  --texto: #BDFFEA;
+}
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--fondo);
+    color: vsr(--texto);
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main{
+    flex: 1;
+}
