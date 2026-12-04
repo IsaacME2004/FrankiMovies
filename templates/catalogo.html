@@ -1,7 +1,7 @@
 {% extends "plantilla.html" %}
 {% block contenido %}
 <form method="GET" action="/catalogo">
-    <input type="text" name="q" placeholder="Buscar Pelicula">
+    <input type="text" name="q" placeholder="Buscar Pelicula" value="{{ q }}">
     <button type="submit">Buscar</button>
 </form>
 <nav class="filtros">
@@ -12,14 +12,17 @@
 </nav>
 <h1>Catalogo</h1>
 <div class="fila">
+    {% if peliculas %}
+    {% for p in peliculas %}
     <article class="tarjeta">
-        <img src="imagen del poster" alt="poster de la pelicula">
-        <h3>Titulo de ejemplo</h3>
-        <p>$50 renta · $120 compra</p>
-        <a class="boton-primario" href="#">Comprar</a>
-        <a class="boton-secundario" href="#">Añadir al carrito</a>
-        <a class="boton-secundario" href="#">Ver trailer</a>
+        <h3>{{ p.titulo}}</h3>
+        <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
+        <a class="boton-secundario" href="{{ url_for('detalle', id=p,id)}}">Ver detalle</a>
     </article>
-    /*Se repite la misma tarjeta por cada pelicula*/
+    {% endfor%}
+    {% else %}
+    <p>No hay películas que coincidan.</p>
+    {% endif %}
+
 </div>
 {%endblock%}
