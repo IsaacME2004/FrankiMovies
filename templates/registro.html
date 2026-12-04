@@ -1,0 +1,25 @@
+{%extends "plantilla.html"%}
+{%block contenido%}
+<h1>Crear cuenta</h1>
+<form method="POST" action="/registro">
+    <label>Nombre</label>
+    <input class="form-control" type="text" name="nombre" requiered>
+    <label>Apellidos</label>
+    <input class="form-control" type="text" name="apellidos" requiered>
+    <label>Correo</label>
+    <input class="form-control" type="email" name="correo" requiered>
+    <label>Contraseña</label>
+    <input class="form-control" type="password" name="password" requiered>
+    <label>Confirmar Contraseña</label>
+    <input class="form-control" type="password" name="confirmar" requiered>
+    <label>
+        <input type="checkbox" name="terminos" requiered>
+        Acepto los terminos y condiciones
+    </label>
+    <button class="btn btn-sucess" type="submit">
+        <i class="fa-solid fa-user-plus"></i>
+        Crear la cuenta
+    </button>
+    <button class="btn btn-secondary" type="reset">Cancelar</button>
+</form>
+{%endblock%}

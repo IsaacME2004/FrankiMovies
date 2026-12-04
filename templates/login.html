@@ -1,0 +1,15 @@
+{%extends "plantilla.html"%}
+{%block contenido%}
+<h1>INICIAR SESION</h1>
+<form method="POST" action="/login">
+    <label>Correo</label>
+    <input class="form-control" type="email" name="correo" requiered>
+    <label>Contraseña</label>
+    <input class="form-control" type="password" name="password" requiered>
+    <button class="btn btn-sucess" type="submit">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        Entrar
+    </button>
+</form>
+<p>¿No tienes cuenta?<a href="/registro"></a></p>
+{%endblock%}
