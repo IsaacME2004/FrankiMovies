@@ -1,0 +1,32 @@
+{% extends "plantilla.html" %}
+{% block contenido %}
+<h1>Administrar películas</h1>
+<p><a class="boton-primario" href="{{ url_for('admin_agregar_pelicula') }}">Agregar película</a></p>
+<table class="tabla">
+    <tr>
+        <th>ID</th>
+        <th>Título</th>
+        <th>Género</th>
+        <th>Renta</th>
+        <th>Compra</th>
+        <th>Cantidad</th>
+        <th>Acciones</th>
+    </tr>
+    {% for p in peliculas %}
+    <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.titulo }}</td>
+        <td>{{ p.genero }}</td>
+        <td>${{ p.precio_renta }}</td>
+        <td>${{ p.precio_compra }}</td>
+        <td>{{ p.cantidad }}</td>
+        <td>
+            <a class="btn btn-secondary"  href="{{ url_for('admin_editar_pelicula', id=p.id) }}">Editar</a>
+            <form method="POST" action="{{ url_for('admin_eliminar_pelicula', id=p.id) }}">
+                <button class="btn btn-secondary" type="submit">Eliminar</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

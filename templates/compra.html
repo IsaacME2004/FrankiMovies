@@ -1,0 +1,23 @@
+{% extends "plantilla.html" %}
+{% block contenido%}
+<h1>GRACIAS POR SU COMPRA HOY ALIMENTO A UN HAMBREADO</h1>
+<p>Tu compra quedo registrada. Puedes verla en tu perfil</p>
+<table class="" tabla>
+    <tr>
+        <th>pelicula</th>
+        <th>tipp</th>
+        <th>precio</th>
+        <th></th>
+    </tr>
+    {%for item in detalles %}
+    <tr>
+        <td>{{item.pelicula.titulo}}</td>
+        <td>{{item.tipo}}</td>
+        <td>{{item.precio}}</td>
+    </tr>
+    {%endfor%}
+</table>
+<p class="precio">Total pagado: ${{total}}</p>
+<p><a href="{{url_for('perfil')}}">Ver la compra</a></p>
+<p><a href="{{url_for('catalogo')}}">seguir explorando</a></p>
+{% endblock %}

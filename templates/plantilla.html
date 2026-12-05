@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
@@ -13,13 +13,28 @@
 <body>
     <header>
         <nav>
-            <a href="{{url_for('inicio')}}">FrankiMovies</a>
+            <a href="{{ url_for('inicio') }}"><img class="logo" src="{{ url_for('static', filename='img/logo.jpg') }}" alt="FrankiMovies"></a>
             <a href="{{url_for('catalogo')}}">Catalogo</a>
+            {% if session.get("usuario_id")%}
             <a href="{{url_for('perfil')}}">Perfil</a>
-            <a href="{{url_for('login')}}">Login</a>
+            <a href="{{url_for('carrito')}}">carrito</a>
+            {% if session.get ("nivel") == "admin" %}
+            <a href=" {{ url_for('admin_peliculas')}}">Admin</a>
+            {%endif%}
+            <a href=" {{ url_for('logout')}}">Cerrar sesion</a>
+            {% else %}
+            <a href=" {{ url_for('login')}}">login</a>
+            {%endif%}
         </nav>
     </header>
     <main>
+        {% with mensajes = get_flashed_messages(with_categories=true)%}
+        {%if mensajes%}
+        {% for categoria, mensaje in mensajes %}
+        <p class="flash flash-{{categoria}}">{{mensaje}}</p>
+        {%endfor%}
+        {%endif%}
+        {%endwith%}
         {% block contenido %}{%endblock%}
     </main>
     <footer>

@@ -1,4 +1,47 @@
 {% extends "plantilla.html" %}
 {% block contenido %}
-<h1>MI PERFIL</h1>
-{%endblock%}
+<section>
+    <h1>PERFIL DE USUARIO</h1>
+    <table class="tabla">
+        <tr>
+            <th>Nombre</th>
+            <td>{{ usuario.nombre }} {{ usuario.apellidos }}</td>
+        </tr>
+        <tr>
+            <th>Correo</th>
+            <td>{{ usuario.correo }}</td>
+        </tr>
+        <tr>
+            <th>Nivel</th>
+            <td>{{ usuario.nivel }}</td>
+        </tr>
+        <tr>
+            <th>Fecha de registro</th>
+            <td>{{ usuario.fecha_registro }}</td>
+        </tr>
+    </table>
+</section>
+<section>
+    <h2>Mis rentas y compras</h2>
+    {% if compras %}
+    <table class="tabla">
+        <tr>
+            <th>Película</th>
+            <th>Tipo</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+        </tr>
+        {% for compra in compras %}
+        <tr>
+            <td>{{ compra[0] }}</td>
+            <td>{{ compra[1] }}</td>
+            <td>{{ compra[2] }}</td>
+            <td>{{ compra[3] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>Aún no tienes rentas ni compras.</p>
+    {% endif %}
+</section>
+{% endblock %}

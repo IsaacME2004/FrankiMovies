@@ -1,8 +1,8 @@
 {% extends "plantilla.html" %}
 {% block contenido %}
 <form method="GET" action="/catalogo">
-    <input type="text" name="q" placeholder="Buscar Pelicula" value="{{ q }}">
-    <button type="submit">Buscar</button>
+    <input class="form-control" type="text" name="q" placeholder="Buscar Pelicula" value="{{ q }}">
+    <button class="btn btn-success" type="submit">Buscar</button>
 </form>
 <nav class="filtros">
     <a href="/catalogo">Todas</a>
@@ -15,9 +15,14 @@
     {% if peliculas %}
     {% for p in peliculas %}
     <article class="tarjeta">
+        <img src="{{ p.poster }}" alt="poster de {{ p.titulo }}">
         <h3>{{ p.titulo}}</h3>
         <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
-        <a class="boton-secundario" href="{{ url_for('detalle', id=p,id)}}">Ver detalle</a>
+        <a class="boton-secundario" href="{{ url_for('detalle', id=p.id)}}">Ver detalle</a>
+        <a class="boton-secundario" href="{{url_for('agregar_carrito', id=p.id, tipo='compra')}}">Acompra</a>
+        <a class="boton-secundario" href="{{url_for('agregar_carrito', id=p.id, tipo='renta')}}">Añadir al carrito</a>
+        <a class="boton-secundario" href="{{p.trailer}}">Ver trailer</a>
+
     </article>
     {% endfor%}
     {% else %}

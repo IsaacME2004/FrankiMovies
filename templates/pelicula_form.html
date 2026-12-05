@@ -1,0 +1,36 @@
+{% extends "plantilla.html" %}
+{% block contenido %}
+{% if pelicula %}
+<h1>Editar película</h1>
+{% else %}
+<h1>Agregar película</h1>
+{% endif %}
+<form method="POST">
+    <label>Título</label>
+    <input class="form-control" type="text" name="titulo" value="{{ pelicula.titulo }}" required>
+    <label>Sinopsis</label>
+    <textarea class="form-control" name="sinopsis">{{ pelicula.sinopsis }}</textarea>
+    <label>Género</label>
+    <select class="form-control" name="genero">
+        <option value="accion" {% if pelicula and pelicula.genero=="accion" %}selected{% endif %}>Acción</option>
+        <option value="comedia" {% if pelicula and pelicula.genero=="comedia" %}selected{% endif %}>Comedia</option>
+        <option value="terror" {% if pelicula and pelicula.genero=="terror" %}selected{% endif %}>Terror</option>
+    </select>
+    <label>Precio de renta</label>
+    <input class="form-control" type="number" name="precio_renta" value="{{ pelicula.precio_renta }}" required>
+    <label>Precio de compra</label>
+    <input class="form-control" type="number" name="precio_compra" value="{{ pelicula.precio_compra }}" required>
+    <label>Cantidad</label>
+    <input class="form-control" type="number" name="cantidad" value="{{ pelicula.cantidad }}" required>
+    <label>Link del póster (Drive)</label>
+    <input class="form-control" type="text" name="poster" value="{{ pelicula.poster }}">
+    <label>Link del tráiler (Drive)</label>
+    <input class="form-control" type="text" name="trailer" value="{{ pelicula.trailer }}">
+    <label>Duración (minutos)</label>
+    <input class="form-control" type="number" name="duracion" value="{{ pelicula.duracion }}" required>
+    <label>Año</label>
+    <input class="form-control" type="number" name="anio" value="{{ pelicula.anio }}" required>
+    <button class="btn btn-success" type="submit">Guardar</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin_peliculas') }}">Cancelar</a>
+</form>
+{% endblock %}

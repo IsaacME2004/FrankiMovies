@@ -1,0 +1,25 @@
+{% extends "plantilla.html" %}
+{% block contenido %}
+<h1>Administrar usuarios</h1>
+<table class="tabla">
+   
+    {% for u in usuarios %}
+    <tr>
+        <td>{{ u[0] }}</td>
+        <td>{{ u[1] }} {{ u[2] }}</td>
+        <td>{{ u[3] }}</td>
+        <td>{{ u[4] }}</td>
+        <td>{{ u[5] }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('admin_cambiar_nivel', id=u[0]) }}">
+                <select name="nivel">
+                    <option value="usuario" {% if u[4]=="usuario" %}selected{% endif %}>usuario</option>
+                    <option value="admin" {% if u[4]=="admin" %}selected{% endif %}>admin</option>
+                </select>
+                <button class="btn btn-secondary" type="submit">Guardar</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

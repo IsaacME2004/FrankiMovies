@@ -2,19 +2,20 @@
 {% block contenido %}
 <section class="detalle">
     <div>
-        <img src="imagen del poster" alt="poster de la pelicula">
+        <img src="{{ pelicula.poster }}" alt="poster de {{ pelicula.titulo }}">
         <h1>{{ pelicula.titulo}}</h1>
     </div>
     <p class="precio">${{ pelicula.precio_renta}} renta · ${{ pelicula.precio_compra}} compra</p>
-    <a class="boton-primario" href="#">Comprar</a>
-    <a class="boton-secundario" href="#">Añadir al carrito</a>
-    <a class="boton-secundario" href="#">Ver trailer</a>
+    <a class="boton-secundario" href="{{url_for('agregar_carrito', id=pelicula.id, tipo='compra')}}">Acompra</a>
+    <a class="boton-secundario" href="{{url_for('agregar_carrito', id=pelicula.id, tipo='renta')}}">Añadir al
+        carrito</a>
+    <a class="boton-secundario" href="{{pelicula.trailer}}">Ver trailer</a>
     </div>
-    /*Se repite la misma tarjeta por cada pelicula*/
+
 </section>
 <section>
     <h2>Sinopsis</h2>
     <p>{{ pelicula.sinopsis}}</p>
-    <p>Duuracion:{{ pelicula.duracion }} min · Genero: {{ pelicula.genero }} · Año: {{pelicula.año}}</p>
+    <p>Duracion:{{ pelicula.duracion }} min · Genero: {{ pelicula.genero }} · Año: {{pelicula.año}}</p>
 </section>
 {%endblock%}

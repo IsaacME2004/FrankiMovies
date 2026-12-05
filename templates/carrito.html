@@ -1,0 +1,29 @@
+{% extends "plantilla.html" %}7
+{% block contenido%}
+<hi>MI CARRITO</hi>
+{% if detalles %}
+<table class="tabla">
+    <tr>
+        <th>pelicula</th>
+        <th>tipp</th>
+        <th>precio</th>
+        <th></th>
+    </tr>
+    {%for item in detalles %}
+    <tr>
+        <td>{{item.pelicula.titulo}}</td>
+        <td>{{item.tipo}}</td>
+        <td>{{item.precio}}</td>
+        <td><a class="boton-primario" href="{{url_for('quitar_carrito', id=item.pelicula.id,tipo=item.tipo)}}">Quitar</a></td>
+    </tr>
+    {%endfor%}
+</table>
+<p class="precio">Total: ${{ total }}</p>
+<form method="POST" action="/comprar">
+    <button class="btn btn-success" type="submit">Confirmar compra</button>
+</form>
+{% else %}
+<p>Tu carrito está vacío.</p>
+<p><a class="boton-primario " href="/catalogo">Ver catálogo</a></p>
+{% endif %}
+{% endblock %}

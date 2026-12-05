@@ -4,17 +4,67 @@
     <h1>Peliculas para rentar o comprar</h1>
     <p>Tu catalogo en linea, como tu propio servidor de cine</p>
     <a class="boton-primario" href="/catalogo">Ver catalogo</a>
-
+    <div class="carrusel">
+        <div class="carrusel-pista">
+            {% for p in peliculas %}
+            <img src="{{ p.poster}}" alt="poster de {{p.titulo}}">
+            {%endfor%}
+              {% for p in peliculas %}
+            <img src="{{ p.poster}}" alt="poster de {{p.titulo}}">
+            {%endfor%}
+              {% for p in peliculas %}
+            <img src="{{ p.poster}}" alt="poster de {{p.titulo}}">
+            {%endfor%}
+              {% for p in peliculas %}
+            <img src="{{ p.poster}}" alt="poster de {{p.titulo}}">
+            {%endfor%}
+        </div>
+    </div>
 </section>
 
 <section>
     <h2>Accion</h2>
     <div class="fila">
+        {% for p in peliculas%}
+        {% if p.genero == "accion" %}
         <article class="tarjeta">
-            <h3>Titulo de ejemplo</h3>
-            <p>$50 renta · $120 compra</p>
+            <img src="{{ p.poster }}" alt="poster de {{ p.titulo }}">
+            <h3>{{ p .titulo }}</h3>
+            <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
+            <a class="boton-secundario" href="{{url_for('detalle', id=p.id)}}">ver detalle</a>
         </article>
-        /*! -- AGREGAR MAS TARJETAS EN LA FILA --*/
+        {% endif%}
+        {%endfor%}
+    </div>
+</section>
+<section>
+    <h2>Comedia</h2>
+    <div class="fila">
+        {% for p in peliculas%}
+        {% if p.genero == "comedia" %}
+        <article class="tarjeta">
+            <img src="{{ p.poster }}" alt="poster de {{ p.titulo }}">
+            <h3>{{ p .titulo }}</h3>
+            <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
+            <a class="boton-secundario" href="{{url_for('detalle', id=p.id)}}">ver detalle</a>
+        </article>
+        {% endif%}
+        {%endfor%}
+    </div>
+</section>
+<section>
+    <h2>Terror</h2>
+    <div class="fila">
+        {% for p in peliculas%}
+        {% if p.genero == "terror" %}
+        <article class="tarjeta">
+            <img src="{{ p.poster }}" alt="poster de {{ p.titulo }}">
+            <h3>{{ p .titulo }}</h3>
+            <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
+            <a class="boton-secundario" href="{{url_for('detalle', id=p.id)}}">ver detalle</a>
+        </article>
+        {% endif%}
+        {%endfor%}
     </div>
 </section>
 {%endblock%}
