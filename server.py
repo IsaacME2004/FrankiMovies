@@ -3,10 +3,10 @@ from flask_mysqldb import MySQL
 from werkzeug.security import generate_password_hash, check_password_hash
 from config_server import Config
 
-
 app = Flask(__name__)
 app.config.from_object(Config)
 mysql = MySQL(app)
+columnas_pelicula = "id, titulo, genero, precio_renta, precio_compra, cantidad, poster, trailer, sinopsis, duracion, anio"
 
 
 def pelicula_desde_fila(fila):
@@ -27,9 +27,7 @@ def pelicula_desde_fila(fila):
 
 def todas_las_peliculas():
     cur = mysql.connection.cursor()
-    cur.execute(
-       "SELECT id, titulo, genero, precio_renta, precio_compra, cantidad, poster, trailer, sinopsis, duracion, anio FROM peliculas"
-    )
+    cur.execute("SELECT " + columnas_pelicula + " FROM peliculas ORDER BY titulo")
     filas = cur.fetchall()
     cur.close()
     peliculas = []
@@ -37,16 +35,16 @@ def todas_las_peliculas():
         peliculas.append(pelicula_desde_fila(fila))
     return peliculas
 
+
 def pelicula_por_id(id):
-        cur = mysql.connection.cursor()
-        cur.execute(
-    "SELECT id, titulo, genero, precio_renta, precio_compra, cantidad, poster, trailer, sinopsis, duracion, anio FROM peliculas WHERE id = %s", (id,)
-         )
-        fila = cur.fetchone()
-        cur.close()
-        if fila is None:
-         return None
-        return pelicula_desde_fila(fila)
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT " + columnas_pelicula + " FROM peliculas ORDER BY titulo")
+    fila = cur.fetchone()
+    cur.close()
+    if fila is None:
+        return None
+    return pelicula_desde_fila(fila)
+
 
 def detalles_carrito():
     carrito = session.get("carrito", [])
@@ -64,16 +62,18 @@ def detalles_carrito():
         detalles.append({"pelicula": pelicula, "tipo": item["tipo"], "precio": precio})
     return detalles, total
 
+
 @app.route("/")
 def inicio():
     peliculas = todas_las_peliculas()
     return render_template("inicio.html", peliculas=peliculas)
 
+
 @app.route("/catalogo")
 def catalogo():
     q = request.args.get("q", "").lower()
-    genero = request.args.get("genero","")
-    sql =   "SELECT id, titulo, genero, precio_renta, precio_compra, cantidad, poster, trailer, sinopsis, duracion, anio FROM peliculas"
+    genero = request.args.get("genero", "")
+    sql = "SELECT " + columnas_pelicula + " FROM peliculas"
     condiciones = []
     valores = []
     if q:
@@ -101,6 +101,8 @@ def detalle(id):
     if pelicula is None:
         return "Película no encontrada", 404
     return render_template("detalle.html", pelicula=pelicula)
+
+
 @app.route("/registro", methods=["GET", "POST"])
 def registro():
     if request.method == "POST":
@@ -110,7 +112,13 @@ def registro():
         password = request.form.get("password", "")
         confirmar = request.form.get("confirmar", "")
         terminos = request.form.get("terminos")
-        if nombre == "" or apellidos == "" or correo == "" or password == "" or confirmar == "":
+        if (
+            nombre == ""
+            or apellidos == ""
+            or correo == ""
+            or password == ""
+            or confirmar == ""
+        ):
             flash("Faltan datos, llena todos los campos.", "error")
             return render_template("registro.html")
         if "@" not in correo:
@@ -134,7 +142,10 @@ def registro():
             return render_template("registro.html")
         password_hash = generate_password_hash(password)
         cur = mysql.connection.cursor()
-        cur.execute("INSERT INTO usuarios (nombre, apellidos, correo, password, nivel) VALUES (%s, %s, %s, %s, 'usuario')", (nombre, apellidos, correo, password_hash))
+        cur.execute(
+            "INSERT INTO usuarios (nombre, apellidos, correo, password, nivel) VALUES (%s, %s, %s, %s, 'usuario')",
+            (nombre, apellidos, correo, password_hash),
+        )
         mysql.connection.commit()
         cur.close()
         flash("Cuenta creada, ahora inicia sesión.", "exito")
@@ -151,7 +162,10 @@ def login():
             flash("Escribe tu correo y tu contraseña.", "error")
             return render_template("login.html")
         cur = mysql.connection.cursor()
-        cur.execute("SELECT id, nombre, correo, password, nivel FROM usuarios WHERE correo = %s", (correo,))
+        cur.execute(
+            "SELECT id, nombre, correo, password, nivel FROM usuarios WHERE correo = %s",
+            (correo,),
+        )
         fila = cur.fetchone()
         cur.close()
         if fila is None or not check_password_hash(fila[3], password):
@@ -178,7 +192,10 @@ def perfil():
         flash("Primero inicia sesión.", "error")
         return redirect(url_for("login"))
     cur = mysql.connection.cursor()
-    cur.execute("SELECT nombre, apellidos, correo, nivel, fecha_registro FROM usuarios WHERE id = %s", (session["usuario_id"],))
+    cur.execute(
+        "SELECT nombre, apellidos, correo, nivel, fecha_registro FROM usuarios WHERE id = %s",
+        (session["usuario_id"],),
+    )
     fila = cur.fetchone()
     cur.close()
     if fila is None:
@@ -192,7 +209,10 @@ def perfil():
         "fecha_registro": fila[4],
     }
     cur = mysql.connection.cursor()
-    cur.execute("SELECT p.titulo, r.tipo, r.fecha, r.estado FROM rentas AS r JOIN peliculas AS p ON r.pelicula_id = p.id WHERE r.usuario_id = %s ORDER BY r.fecha DESC", (session["usuario_id"],))
+    cur.execute(
+        "SELECT p.titulo, r.tipo, r.fecha, r.estado FROM rentas AS r JOIN peliculas AS p ON r.pelicula_id = p.id WHERE r.usuario_id = %s ORDER BY r.fecha DESC",
+        (session["usuario_id"],),
+    )
     compras = cur.fetchall()
     cur.close()
     return render_template("perfil.html", usuario=usuario, compras=compras)
@@ -255,12 +275,20 @@ def comprar():
         return redirect(url_for("carrito"))
     cur = mysql.connection.cursor()
     for item in detalles:
-        cur.execute("INSERT INTO rentas (usuario_id, pelicula_id, tipo) VALUES (%s, %s, %s)", (session["usuario_id"], item["pelicula"]["id"], item["tipo"]))
-        cur.execute("UPDATE peliculas SET cantidad = cantidad - 1 WHERE id = %s", (item["pelicula"]["id"],))
+        cur.execute(
+            "INSERT INTO rentas (usuario_id, pelicula_id, tipo) VALUES (%s, %s, %s)",
+            (session["usuario_id"], item["pelicula"]["id"], item["tipo"]),
+        )
+        cur.execute(
+            "UPDATE peliculas SET cantidad = cantidad - 1 WHERE id = %s",
+            (item["pelicula"]["id"],),
+        )
     mysql.connection.commit()
     cur.close()
     session["carrito"] = []
     return render_template("compra.html", detalles=detalles, total=total)
+
+
 @app.route("/admin/peliculas")
 def admin_peliculas():
     if session.get("nivel") != "admin":
@@ -290,7 +318,21 @@ def admin_agregar_pelicula():
             flash("La película necesita un título.", "error")
             return render_template("pelicula_form.html", pelicula=None)
         cur = mysql.connection.cursor()
-        cur.execute("INSERT INTO peliculas (titulo, sinopsis, genero, precio_renta, precio_compra, cantidad, poster, trailer, duracion, anio) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", (titulo, sinopsis, genero, precio_renta, precio_compra, cantidad, poster, trailer, duracion, anio))
+        cur.execute(
+            "INSERT INTO peliculas (titulo, sinopsis, genero, precio_renta, precio_compra, cantidad, poster, trailer, duracion, anio) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (
+                titulo,
+                sinopsis,
+                genero,
+                precio_renta,
+                precio_compra,
+                cantidad,
+                poster,
+                trailer,
+                duracion,
+                anio,
+            ),
+        )
         mysql.connection.commit()
         cur.close()
         flash("Película agregada.", "exito")
@@ -321,7 +363,22 @@ def admin_editar_pelicula(id):
             flash("La película necesita un título.", "error")
             return render_template("pelicula_form.html", pelicula=pelicula)
         cur = mysql.connection.cursor()
-        cur.execute("UPDATE peliculas SET titulo = %s, sinopsis = %s, genero = %s, precio_renta = %s, precio_compra = %s, cantidad = %s, poster = %s, trailer = %s, duracion = %s, anio = %s WHERE id = %s", (titulo, sinopsis, genero, precio_renta, precio_compra, cantidad, poster, trailer, duracion, anio, id))
+        cur.execute(
+            "UPDATE peliculas SET titulo = %s, sinopsis = %s, genero = %s, precio_renta = %s, precio_compra = %s, cantidad = %s, poster = %s, trailer = %s, duracion = %s, anio = %s WHERE id = %s",
+            (
+                titulo,
+                sinopsis,
+                genero,
+                precio_renta,
+                precio_compra,
+                cantidad,
+                poster,
+                trailer,
+                duracion,
+                anio,
+                id,
+            ),
+        )
         mysql.connection.commit()
         cur.close()
         flash("Película actualizada.", "exito")
@@ -352,7 +409,9 @@ def admin_usuarios():
         flash("No tienes permiso para ver esa página.", "error")
         return redirect(url_for("inicio"))
     cur = mysql.connection.cursor()
-    cur.execute("SELECT id, nombre, apellidos, correo, nivel, fecha_registro FROM usuarios ORDER BY id")
+    cur.execute(
+        "SELECT id, nombre, apellidos, correo, nivel, fecha_registro FROM usuarios ORDER BY id"
+    )
     usuarios = cur.fetchall()
     cur.close()
     return render_template("admin_usuarios.html", usuarios=usuarios)
