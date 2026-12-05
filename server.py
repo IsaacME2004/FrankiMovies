@@ -50,19 +50,32 @@ def detalles_carrito():
     carrito = session.get("carrito", [])
     detalles = []
     total = 0
+    if len(carrito) == 0:
+        return detalles, total
+    ids = []
     for item in carrito:
-        pelicula = pelicula_por_id(item["id"])
+        ids.append(item["id"])
+    marcadaroes = ",". join(["%s"] * len(ids))
+    sql = "SELECT " + columnas_pelicula + " FROM peliculas WHERE id in (" + marcadaroes + ")" 
+    cur = mysql.connection.cursor()  
+    cur.execute(sql, tuple(ids))
+    filas = cur.fetchall()
+    cur.close
+    peliculas = {}
+    for fila in filas:
+        pelicula= pelicula_desde_fila(fila)
+        pelicula[pelicula["id"]] = pelicula
+    for item in carrito:
+        pelicula = pelicula.get(item["id"])
         if pelicula is None:
             continue
         if item["tipo"] == "compra":
             precio = pelicula["precio_compra"]
         else:
-            precio = pelicula["precio_renta"]
-        total = total + precio
+            precio = pelicula ["precio_renta"]
+        total = total + precio 
         detalles.append({"pelicula": pelicula, "tipo": item["tipo"], "precio": precio})
-    return detalles, total
-
-
+    return detalles, total 
 @app.route("/")
 def inicio():
     peliculas = todas_las_peliculas()
