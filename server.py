@@ -8,6 +8,24 @@ app.config.from_object(Config)
 mysql = MySQL(app)
 columnas_pelicula = "id, titulo, genero, precio_renta, precio_compra, cantidad, poster, trailer, sinopsis, duracion, anio"
 
+# consultar y consultar_uno evitan repetir el cursor en cada SELECT:
+# antes cada consulta necesitaba cursor, execute, fetchall o fetchone
+# y close; ahora es una sola línea. consultar trae varias filas y
+# consultar_uno trae una sola fila. Solo sirven para SELECT, los
+
+def consultar(sql, valores=None):
+    cur = mysql.connection.cursor()
+    cur.execute(sql, valores)
+    filas = cur.fetchall()
+    cur.close()
+    return filas
+
+def consultar_uno(sql, valores=None):
+    cur = mysql.connection.cursor()
+    cur.execute(sql, valores)
+    fila = cur.fetchone()
+    cur.close()
+    return fila
 
 def pelicula_desde_fila(fila):
     return {
@@ -26,10 +44,7 @@ def pelicula_desde_fila(fila):
 
 
 def todas_las_peliculas():
-    cur = mysql.connection.cursor()
-    cur.execute("SELECT " + columnas_pelicula + " FROM peliculas ORDER BY titulo")
-    filas = cur.fetchall()
-    cur.close()
+    filas= consultar("SELECT " + columnas_pelicula + " FROM peliculas ORDER BY titulo")
     peliculas = []
     for fila in filas:
         peliculas.append(pelicula_desde_fila(fila))
@@ -37,13 +52,10 @@ def todas_las_peliculas():
 
 
 def pelicula_por_id(id):
-    cur = mysql.connection.cursor()
-    cur.execute("SELECT " + columnas_pelicula + " FROM peliculas ORDER BY titulo")
-    fila = cur.fetchone()
-    cur.close()
-    if fila is None:
-        return None
-    return pelicula_desde_fila(fila)
+   fila= consultar_uno("SELECT " + columnas_pelicula + " FROM peliculas WHERE id = %s", (id,))
+   if fila is None:
+       return None
+   return pelicula_desde_fila(fila)
 
 
 def detalles_carrito():
@@ -57,14 +69,11 @@ def detalles_carrito():
         ids.append(item["id"])
     marcadaroes = ",". join(["%s"] * len(ids))
     sql = "SELECT " + columnas_pelicula + " FROM peliculas WHERE id in (" + marcadaroes + ")" 
-    cur = mysql.connection.cursor()  
-    cur.execute(sql, tuple(ids))
-    filas = cur.fetchall()
-    cur.close
+    filas = consultar(sql, tuple(ids))
     peliculas = {}
     for fila in filas:
         pelicula= pelicula_desde_fila(fila)
-        pelicula[pelicula["id"]] = pelicula
+        peliculas[pelicula["id"]] = pelicula
     for item in carrito:
         pelicula = pelicula.get(item["id"])
         if pelicula is None:
@@ -98,10 +107,7 @@ def catalogo():
     if condiciones:
         sql = sql + " WHERE " + " AND ".join(condiciones)
     sql = sql + " ORDER BY titulo"
-    cur = mysql.connection.cursor()
-    cur.execute(sql, valores)
-    filas = cur.fetchall()
-    cur.close()
+    filas = consultar(sql. valores)
     resultado = []
     for fila in filas:
         resultado.append(pelicula_desde_fila(fila))
@@ -146,10 +152,7 @@ def registro():
         if terminos is None:
             flash("Tienes que aceptar los términos y condiciones.", "error")
             return render_template("registro.html")
-        cur = mysql.connection.cursor()
-        cur.execute("SELECT id FROM usuarios WHERE correo = %s", (correo,))
-        existe = cur.fetchone()
-        cur.close()
+        existe = consultar_uno("SELECT id FROM usuarios WHERE correo = %s", (correo,))
         if existe is not None:
             flash("Ese correo ya está registrado.", "error")
             return render_template("registro.html")
@@ -174,13 +177,10 @@ def login():
         if correo == "" or password == "":
             flash("Escribe tu correo y tu contraseña.", "error")
             return render_template("login.html")
-        cur = mysql.connection.cursor()
-        cur.execute(
-            "SELECT id, nombre, correo, password, nivel FROM usuarios WHERE correo = %s",
+        fila = consultar_uno(
+             "SELECT id, nombre, correo, password, nivel FROM usuarios WHERE correo = %s",
             (correo,),
         )
-        fila = cur.fetchone()
-        cur.close()
         if fila is None or not check_password_hash(fila[3], password):
             flash("Correo o contraseña incorrectos.", "error")
             return render_template("login.html")
@@ -204,13 +204,9 @@ def perfil():
     if "usuario_id" not in session:
         flash("Primero inicia sesión.", "error")
         return redirect(url_for("login"))
-    cur = mysql.connection.cursor()
-    cur.execute(
-        "SELECT nombre, apellidos, correo, nivel, fecha_registro FROM usuarios WHERE id = %s",
-        (session["usuario_id"],),
+    fila = consultar_uno(
+        "SELECT Nombre, apellidos, correo, nivel, fecha_registro FROM usuarios WHERE id = %s", (session["usuario_id"],),
     )
-    fila = cur.fetchone()
-    cur.close()
     if fila is None:
         session.clear()
         return redirect(url_for("login"))
@@ -221,13 +217,10 @@ def perfil():
         "nivel": fila[3],
         "fecha_registro": fila[4],
     }
-    cur = mysql.connection.cursor()
-    cur.execute(
+    compras = consultar(
         "SELECT p.titulo, r.tipo, r.fecha, r.estado FROM rentas AS r JOIN peliculas AS p ON r.pelicula_id = p.id WHERE r.usuario_id = %s ORDER BY r.fecha DESC",
         (session["usuario_id"],),
     )
-    compras = cur.fetchall()
-    cur.close()
     return render_template("perfil.html", usuario=usuario, compras=compras)
 
 
@@ -421,12 +414,7 @@ def admin_usuarios():
     if session.get("nivel") != "admin":
         flash("No tienes permiso para ver esa página.", "error")
         return redirect(url_for("inicio"))
-    cur = mysql.connection.cursor()
-    cur.execute(
-        "SELECT id, nombre, apellidos, correo, nivel, fecha_registro FROM usuarios ORDER BY id"
-    )
-    usuarios = cur.fetchall()
-    cur.close()
+    usuarios = consultar("SELECT id, nombre, apellidos, correo, nivel, fecha_registro FROM usuarios ORDER BY id")
     return render_template("admin_usuarios.html", usuarios=usuarios)
 
 
