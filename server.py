@@ -13,6 +13,7 @@ columnas_pelicula = "id, titulo, genero, precio_renta, precio_compra, cantidad, 
 # y close; ahora es una sola línea. consultar trae varias filas y
 # consultar_uno trae una sola fila. Solo sirven para SELECT, los
 
+
 def consultar(sql, valores=None):
     cur = mysql.connection.cursor()
     cur.execute(sql, valores)
@@ -20,12 +21,14 @@ def consultar(sql, valores=None):
     cur.close()
     return filas
 
+
 def consultar_uno(sql, valores=None):
     cur = mysql.connection.cursor()
     cur.execute(sql, valores)
     fila = cur.fetchone()
     cur.close()
     return fila
+
 
 def pelicula_desde_fila(fila):
     return {
@@ -44,7 +47,7 @@ def pelicula_desde_fila(fila):
 
 
 def todas_las_peliculas():
-    filas= consultar("SELECT " + columnas_pelicula + " FROM peliculas ORDER BY titulo")
+    filas = consultar("SELECT " + columnas_pelicula + " FROM peliculas ORDER BY titulo")
     peliculas = []
     for fila in filas:
         peliculas.append(pelicula_desde_fila(fila))
@@ -52,10 +55,12 @@ def todas_las_peliculas():
 
 
 def pelicula_por_id(id):
-   fila= consultar_uno("SELECT " + columnas_pelicula + " FROM peliculas WHERE id = %s", (id,))
-   if fila is None:
-       return None
-   return pelicula_desde_fila(fila)
+    fila = consultar_uno(
+        "SELECT " + columnas_pelicula + " FROM peliculas WHERE id = %s", (id,)
+    )
+    if fila is None:
+        return None
+    return pelicula_desde_fila(fila)
 
 
 def detalles_carrito():
@@ -67,12 +72,18 @@ def detalles_carrito():
     ids = []
     for item in carrito:
         ids.append(item["id"])
-    marcadaroes = ",". join(["%s"] * len(ids))
-    sql = "SELECT " + columnas_pelicula + " FROM peliculas WHERE id in (" + marcadaroes + ")" 
+    marcadores = ",".join(["%s"] * len(ids))
+    sql = (
+        "SELECT "
+        + columnas_pelicula
+        + " FROM peliculas WHERE id in ("
+        + marcadores
+        + ")"
+    )
     filas = consultar(sql, tuple(ids))
     peliculas = {}
     for fila in filas:
-        pelicula= pelicula_desde_fila(fila)
+        pelicula = pelicula_desde_fila(fila)
         peliculas[pelicula["id"]] = pelicula
     for item in carrito:
         pelicula = pelicula.get(item["id"])
@@ -81,14 +92,23 @@ def detalles_carrito():
         if item["tipo"] == "compra":
             precio = pelicula["precio_compra"]
         else:
-            precio = pelicula ["precio_renta"]
-        total = total + precio 
+            precio = pelicula["precio_renta"]
+        total = total + precio
         detalles.append({"pelicula": pelicula, "tipo": item["tipo"], "precio": precio})
-    return detalles, total 
+    return detalles, total
+
+
 @app.route("/")
 def inicio():
     peliculas = todas_las_peliculas()
-    return render_template("inicio.html", peliculas=peliculas)
+    destacada = None
+    for p in peliculas:
+        if p["poster"]:
+            destacada = p
+            break
+    if destacada is None and peliculas:
+        destacada = peliculas[0]
+    return render_template("inicio.html", peliculas=peliculas, destacada=destacada)
 
 
 @app.route("/catalogo")
@@ -107,7 +127,7 @@ def catalogo():
     if condiciones:
         sql = sql + " WHERE " + " AND ".join(condiciones)
     sql = sql + " ORDER BY titulo"
-    filas = consultar(sql. valores)
+    filas = consultar(sql.valores)
     resultado = []
     for fila in filas:
         resultado.append(pelicula_desde_fila(fila))
@@ -178,7 +198,7 @@ def login():
             flash("Escribe tu correo y tu contraseña.", "error")
             return render_template("login.html")
         fila = consultar_uno(
-             "SELECT id, nombre, correo, password, nivel FROM usuarios WHERE correo = %s",
+            "SELECT id, nombre, correo, password, nivel FROM usuarios WHERE correo = %s",
             (correo,),
         )
         if fila is None or not check_password_hash(fila[3], password):
@@ -205,7 +225,8 @@ def perfil():
         flash("Primero inicia sesión.", "error")
         return redirect(url_for("login"))
     fila = consultar_uno(
-        "SELECT Nombre, apellidos, correo, nivel, fecha_registro FROM usuarios WHERE id = %s", (session["usuario_id"],),
+        "SELECT Nombre, apellidos, correo, nivel, fecha_registro FROM usuarios WHERE id = %s",
+        (session["usuario_id"],),
     )
     if fila is None:
         session.clear()
@@ -414,7 +435,9 @@ def admin_usuarios():
     if session.get("nivel") != "admin":
         flash("No tienes permiso para ver esa página.", "error")
         return redirect(url_for("inicio"))
-    usuarios = consultar("SELECT id, nombre, apellidos, correo, nivel, fecha_registro FROM usuarios ORDER BY id")
+    usuarios = consultar(
+        "SELECT id, nombre, apellidos, correo, nivel, fecha_registro FROM usuarios ORDER BY id"
+    )
     return render_template("admin_usuarios.html", usuarios=usuarios)
 
 
