@@ -1,33 +1,56 @@
 {% extends "plantilla.html" %}
 {% block contenido %}
-<form method="GET" action="/catalogo">
-    <input class="form-control" type="text" name="q" placeholder="Buscar Pelicula" value="{{ q }}">
-    <button class="btn btn-success" type="submit">Buscar</button>
-</form>
+<section class="fm-catalog">
+  <div class="container">
+    <h1 class="fm-section-title"><i class="bi bi-film" aria-hidden="true"></i> Catálogo</h1>
+
+    <form method="get" action="{{ url_for('catalogo') }}" class="mt-3">
+      <div class="input-group">
+        <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
+        <input class="form-control" type="search" name="q" placeholder="Buscar película" value="{{ q }}">
+        <button class="btn btn-fm" type="submit">Buscar</button>
+      </div>
+    </form>
 <nav class="filtros">
-    <a href="/catalogo">Todas</a>
-    <a href="/catalogo?genero=accion">Accion</a>
-    <a href="/catalogo?genero=Comedia">Comedia</a>
-    <a href="/catalogo?genero=Terror">Terror</a>
+  <a href="/catalogo">Todas</a>
+  <a href="/catalogo?genero=accion">Acción</a>
+  <a href="/catalogo?genero=comedia">Comedia</a>
+  <a href="/catalogo?genero=terror">Terror</a>
 </nav>
-<h1>Catalogo</h1>
-<div class="fila">
     {% if peliculas %}
-    {% for p in peliculas %}
-    <article class="tarjeta">
-        <img src="{{ p.poster }}" alt="poster de {{ p.titulo }}">
-        <h3>{{ p.titulo}}</h3>
-        <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
-        <a class="boton-secundario" href="{{ url_for('detalle', id=p.id)}}">Ver detalle</a>
-        <a class="boton-secundario" href="{{url_for('agregar_carrito', id=p.id, tipo='compra')}}">Acompra</a>
-        <a class="boton-secundario" href="{{url_for('agregar_carrito', id=p.id, tipo='renta')}}">Añadir al carrito</a>
-        <a class="boton-secundario" href="{{p.trailer}}">Ver trailer</a>
-
-    </article>
-    {% endfor%}
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+      {% for p in peliculas %}
+      <div class="col">
+        <article class="fm-card">
+          <a class="fm-card__poster" href="{{ url_for('detalle', id=p.id) }}" aria-label="Ver detalle de {{ p.titulo }}">
+            {% if p.poster %}
+            <img src="{{ p.poster }}" alt="Póster de {{ p.titulo }}" width="400" height="600" loading="lazy">
+            {% else %}
+            <span class="fm-card__sin-poster">{{ p.titulo }}</span>
+            {% endif %}
+          </a>
+          <div class="fm-card__stub">
+            <h3 class="fm-card__title">{{ p.titulo }}</h3>
+            <p class="fm-card__meta">{{ p.anio }} · {{ p.duracion }} min</p>
+            {% if p.trailer %}
+            <a class="fm-card__trailer" href="{{ p.trailer }}" target="_blank">Ver tráiler</a>
+            {% endif %}
+            <dl class="fm-card__prices">
+              <div><dt>Renta</dt><dd>${{ p.precio_renta }}</dd></div>
+              <div><dt>Compra</dt><dd>${{ p.precio_compra }}</dd></div>
+            </dl>
+            <div class="fm-card__actions">
+              <a class="btn btn-sm btn-fm-outline" href="{{ url_for('agregar_carrito', id=p.id, tipo='renta') }}">Añadir al carrito</a>
+              <a class="btn btn-sm btn-fm" href="{{ url_for('agregar_carrito', id=p.id, tipo='compra') }}">Comprar</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
     {% else %}
-    <p>No hay películas que coincidan.</p>
+    <p class="mt-4">No hay películas que coincidan.</p>
     {% endif %}
-
-</div>
-{%endblock%}
+  </div>
+</section>
+{% endblock %}
