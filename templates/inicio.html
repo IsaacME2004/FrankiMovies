@@ -1,70 +1,152 @@
-{%extends "plantilla.html" %}
+{% extends "plantilla.html" %}
 {% block contenido %}
-<section class="hero">
-    <h1>Peliculas para rentar o comprar</h1>
-    <p>Tu catalogo en linea, como tu propio servidor de cine</p>
-    <a class="boton-primario" href="/catalogo">Ver catalogo</a>
-    <div class="carrusel">
-        <div class="carrusel-pista">
-            {% for p in peliculas %}
-            <img src="{{ p.poster}}" alt="poster de {{p.titulo}}">
-            {%endfor%}
-              {% for p in peliculas %}
-            <img src="{{ p.poster}}" alt="poster de {{p.titulo}}">
-            {%endfor%}
-              {% for p in peliculas %}
-            <img src="{{ p.poster}}" alt="poster de {{p.titulo}}">
-            {%endfor%}
-              {% for p in peliculas %}
-            <img src="{{ p.poster}}" alt="poster de {{p.titulo}}">
-            {%endfor%}
+{% if destacada %}
+<section class="fm-hero" aria-labelledby="heroTitulo">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-12 col-md-7 order-2 order-md-1">
+        <p class="fm-eyebrow"><i class="bi bi-film" aria-hidden="true"></i> Estreno de la semana</p>
+        <h1 id="heroTitulo" class="fm-hero__title">{{ destacada.titulo }}</h1>
+        <p class="fm-hero__meta">
+          <span>{{ destacada.anio }}</span>
+          <span>{{ destacada.duracion }} min</span>
+          <span class="badge fm-badge fm-badge--genre">{{ destacada.genero }}</span>
+        </p>
+        <p class="fm-hero__lead">{{ destacada.sinopsis }}</p>
+        <div class="fm-hero__actions">
+          <a class="btn btn-lg btn-fm" href="{{ url_for('agregar_carrito', id=destacada.id, tipo='compra') }}">Comprar · ${{ destacada.precio_compra }}</a>
+          <a class="btn btn-lg btn-fm-outline" href="{{ url_for('agregar_carrito', id=destacada.id, tipo='renta') }}">Añadir al carrito · ${{ destacada.precio_renta }}</a>
         </div>
+      </div>
+      <div class="col-8 col-sm-6 col-md-5 order-1 order-md-2 mx-auto">
+        <div class="fm-hero__poster">
+          <a href="{{ url_for('detalle', id=destacada.id) }}">
+            {% if destacada.poster %}
+            <img src="{{ destacada.poster }}" alt="Póster de {{ destacada.titulo }}" width="400" height="600">
+            {% else %}
+            <span class="fm-card__sin-poster">{{ destacada.titulo }}</span>
+            {% endif %}
+          </a>
+        </div>
+      </div>
     </div>
+  </div>
 </section>
-
-<section>
-    <h2>Accion</h2>
-    <div class="fila">
-        {% for p in peliculas%}
-        {% if p.genero == "accion" %}
-        <article class="tarjeta">
-            <img src="{{ p.poster }}" alt="poster de {{ p.titulo }}">
-            <h3>{{ p .titulo }}</h3>
-            <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
-            <a class="boton-secundario" href="{{url_for('detalle', id=p.id)}}">ver detalle</a>
+{% endif %}
+<div class="container fm-rows">
+  <section class="fm-row" aria-labelledby="fila-accion">
+    <div class="fm-row__head">
+      <h2 id="fila-accion" class="fm-section-title"><i class="bi bi-film" aria-hidden="true"></i> Acción</h2>
+      <a class="fm-row__more" href="{{ url_for('catalogo') }}?genero=accion">Ver todo <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="fm-row__track" role="region" aria-label="Películas de Acción" tabindex="0">
+      {% for p in peliculas %}
+      {% if p.genero == "accion" %}
+      <div class="fm-row__item">
+        <article class="fm-card">
+          <a class="fm-card__poster" href="{{ url_for('detalle', id=p.id) }}" aria-label="Ver detalle de {{ p.titulo }}">
+            {% if p.poster %}
+            <img src="{{ p.poster }}" alt="Póster de {{ p.titulo }}" width="400" height="600" loading="lazy">
+            {% else %}
+            <span class="fm-card__sin-poster">{{ p.titulo }}</span>
+            {% endif %}
+          </a>
+          <div class="fm-card__stub">
+            <h3 class="fm-card__title">{{ p.titulo }}</h3>
+            <p class="fm-card__meta">{{ p.anio }} · {{ p.duracion }} min</p>
+            {% if p.trailer %}
+            <a class="fm-card__trailer" href="{{ p.trailer }}" target="_blank">Ver tráiler</a>
+            {% endif %}
+            <dl class="fm-card__prices">
+              <div><dt>Renta</dt><dd>${{ p.precio_renta }}</dd></div>
+              <div><dt>Compra</dt><dd>${{ p.precio_compra }}</dd></div>
+            </dl>
+            <div class="fm-card__actions">
+              <a class="btn btn-sm btn-fm-outline" href="{{ url_for('agregar_carrito', id=p.id, tipo='renta') }}">Añadir al carrito</a>
+              <a class="btn btn-sm btn-fm" href="{{ url_for('agregar_carrito', id=p.id, tipo='compra') }}">Comprar</a>
+            </div>
+          </div>
         </article>
-        {% endif%}
-        {%endfor%}
+      </div>
+      {% endif %}
+      {% endfor %}
     </div>
-</section>
-<section>
-    <h2>Comedia</h2>
-    <div class="fila">
-        {% for p in peliculas%}
-        {% if p.genero == "comedia" %}
-        <article class="tarjeta">
-            <img src="{{ p.poster }}" alt="poster de {{ p.titulo }}">
-            <h3>{{ p .titulo }}</h3>
-            <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
-            <a class="boton-secundario" href="{{url_for('detalle', id=p.id)}}">ver detalle</a>
+  </section>
+  <section class="fm-row" aria-labelledby="fila-comedia">
+    <div class="fm-row__head">
+      <h2 id="fila-comedia" class="fm-section-title"><i class="bi bi-film" aria-hidden="true"></i> Comedia</h2>
+      <a class="fm-row__more" href="{{ url_for('catalogo') }}?genero=comedia">Ver todo <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="fm-row__track" role="region" aria-label="Películas de Comedia" tabindex="0">
+      {% for p in peliculas %}
+      {% if p.genero == "comedia" %}
+      <div class="fm-row__item">
+        <article class="fm-card">
+          <a class="fm-card__poster" href="{{ url_for('detalle', id=p.id) }}" aria-label="Ver detalle de {{ p.titulo }}">
+            {% if p.poster %}
+            <img src="{{ p.poster }}" alt="Póster de {{ p.titulo }}" width="400" height="600" loading="lazy">
+            {% else %}
+            <span class="fm-card__sin-poster">{{ p.titulo }}</span>
+            {% endif %}
+          </a>
+          <div class="fm-card__stub">
+            <h3 class="fm-card__title">{{ p.titulo }}</h3>
+            <p class="fm-card__meta">{{ p.anio }} · {{ p.duracion }} min</p>
+            {% if p.trailer %}
+            <a class="fm-card__trailer" href="{{ p.trailer }}" target="_blank">Ver tráiler</a>
+            {% endif %}
+            <dl class="fm-card__prices">
+              <div><dt>Renta</dt><dd>${{ p.precio_renta }}</dd></div>
+              <div><dt>Compra</dt><dd>${{ p.precio_compra }}</dd></div>
+            </dl>
+            <div class="fm-card__actions">
+              <a class="btn btn-sm btn-fm-outline" href="{{ url_for('agregar_carrito', id=p.id, tipo='renta') }}">Añadir al carrito</a>
+              <a class="btn btn-sm btn-fm" href="{{ url_for('agregar_carrito', id=p.id, tipo='compra') }}">Comprar</a>
+            </div>
+          </div>
         </article>
-        {% endif%}
-        {%endfor%}
+      </div>
+      {% endif %}
+      {% endfor %}
     </div>
-</section>
-<section>
-    <h2>Terror</h2>
-    <div class="fila">
-        {% for p in peliculas%}
-        {% if p.genero == "terror" %}
-        <article class="tarjeta">
-            <img src="{{ p.poster }}" alt="poster de {{ p.titulo }}">
-            <h3>{{ p .titulo }}</h3>
-            <p>${{ p.precio_renta}} renta · ${{ p.precio_compra}} compra</p>
-            <a class="boton-secundario" href="{{url_for('detalle', id=p.id)}}">ver detalle</a>
+  </section>
+  <section class="fm-row" aria-labelledby="fila-terror">
+    <div class="fm-row__head">
+      <h2 id="fila-terror" class="fm-section-title"><i class="bi bi-film" aria-hidden="true"></i> Terror</h2>
+      <a class="fm-row__more" href="{{ url_for('catalogo') }}?genero=terror">Ver todo <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="fm-row__track" role="region" aria-label="Películas de Terror" tabindex="0">
+      {% for p in peliculas %}
+      {% if p.genero == "terror" %}
+      <div class="fm-row__item">
+        <article class="fm-card">
+          <a class="fm-card__poster" href="{{ url_for('detalle', id=p.id) }}" aria-label="Ver detalle de {{ p.titulo }}">
+            {% if p.poster %}
+            <img src="{{ p.poster }}" alt="Póster de {{ p.titulo }}" width="400" height="600" loading="lazy">
+            {% else %}
+            <span class="fm-card__sin-poster">{{ p.titulo }}</span>
+            {% endif %}
+          </a>
+          <div class="fm-card__stub">
+            <h3 class="fm-card__title">{{ p.titulo }}</h3>
+            <p class="fm-card__meta">{{ p.anio }} · {{ p.duracion }} min</p>
+            {% if p.trailer %}
+            <a class="fm-card__trailer" href="{{ p.trailer }}" target="_blank">Ver tráiler</a>
+            {% endif %}
+            <dl class="fm-card__prices">
+              <div><dt>Renta</dt><dd>${{ p.precio_renta }}</dd></div>
+              <div><dt>Compra</dt><dd>${{ p.precio_compra }}</dd></div>
+            </dl>
+            <div class="fm-card__actions">
+              <a class="btn btn-sm btn-fm-outline" href="{{ url_for('agregar_carrito', id=p.id, tipo='renta') }}">Añadir al carrito</a>
+              <a class="btn btn-sm btn-fm" href="{{ url_for('agregar_carrito', id=p.id, tipo='compra') }}">Comprar</a>
+            </div>
+          </div>
         </article>
-        {% endif%}
-        {%endfor%}
+      </div>
+      {% endif %}
+      {% endfor %}
     </div>
-</section>
-{%endblock%}
+  </section>
+</div>
+{% endblock %}
