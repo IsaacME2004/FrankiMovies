@@ -800,3 +800,44 @@ aside ul a {
     font-weight: 600;
 }
 
+/* Hero que cambia solo cada 5 segundos, sin JavaScript */
+.fm-hero__slides {
+    display: grid;
+}
+.fm-hero__slide {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    animation: cambio-hero 15s infinite;
+}
+.fm-hero__slide:nth-child(1) {
+    animation-delay: 0s;
+}
+.fm-hero__slide:nth-child(2) {
+    animation-delay: 5s;
+}
+.fm-hero__slide:nth-child(3) {
+    animation-delay: 10s;
+}
+@keyframes cambio-hero {
+    0% {
+        opacity: 0;
+        visibility: visible;
+    }
+    3% {
+        opacity: 1;
+        visibility: visible;
+    }
+    30% {
+        opacity: 1;
+        visibility: visible;
+    }
+    33% {
+        opacity: 0;
+        visibility: hidden;
+    }
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}

@@ -22,6 +22,7 @@ def consultar(sql, valores=None):
     return filas
 
 
+
 def consultar_uno(sql, valores=None):
     cur = mysql.connection.cursor()
     cur.execute(sql, valores)
@@ -86,7 +87,7 @@ def detalles_carrito():
         pelicula = pelicula_desde_fila(fila)
         peliculas[pelicula["id"]] = pelicula
     for item in carrito:
-        pelicula = pelicula.get(item["id"])
+        pelicula = peliculas.get(item["id"])
         if pelicula is None:
             continue
         if item["tipo"] == "compra":
@@ -97,19 +98,19 @@ def detalles_carrito():
         detalles.append({"pelicula": pelicula, "tipo": item["tipo"], "precio": precio})
     return detalles, total
 
-
 @app.route("/")
 def inicio():
     peliculas = todas_las_peliculas()
-    destacada = None
+    # destacadas: las 3 primeras películas que ya tienen póster
+    destacadas = []
     for p in peliculas:
         if p["poster"]:
-            destacada = p
+            destacadas.append(p)
+        if len(destacadas) == 3:
             break
-    if destacada is None and peliculas:
-        destacada = peliculas[0]
-    return render_template("inicio.html", peliculas=peliculas, destacada=destacada)
-
+    if not destacadas and peliculas:
+        destacadas = [peliculas[0]]
+    return render_template("inicio.html", peliculas=peliculas, destacadas=destacadas)
 
 @app.route("/catalogo")
 def catalogo():
@@ -127,7 +128,7 @@ def catalogo():
     if condiciones:
         sql = sql + " WHERE " + " AND ".join(condiciones)
     sql = sql + " ORDER BY titulo"
-    filas = consultar(sql.valores)
+    filas = consultar(sql, valores)
     resultado = []
     for fila in filas:
         resultado.append(pelicula_desde_fila(fila))
